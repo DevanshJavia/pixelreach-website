@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageId } from '../types';
 import { servicesData } from '../data/servicesData';
+import { trackEvent } from '../utils/analytics';
 import { 
   Layout, 
   Search, 
@@ -108,7 +109,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
             return (
               <button
                 key={service.id}
-                onClick={() => setSelectedServiceId(service.id)}
+                onClick={() => {
+                  setSelectedServiceId(service.id);
+                  trackEvent('select_service_tab', { service_id: service.id });
+                }}
                 className={`flex items-center gap-2.5 p-3.5 sm:p-4 rounded-xl text-left transition-all font-medium text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#f4acb7] ${
                   isSelected
                     ? 'bg-[#2c1d23] text-[#FFE5D9] shadow-md'

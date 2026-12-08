@@ -11,10 +11,13 @@ import {
   Video, 
   Coffee, 
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Info,
+  Sparkles
 } from 'lucide-react';
 import heroBackdrop from '../assets/images/hero_adelaide_backdrop_1794815556400.jpg';
 import studioConsultation from '../assets/images/studio_consultation_1794815556837.jpg';
+import { trackEvent } from '../utils/analytics';
 
 interface ContactPageProps {
   onNavigate: (page: PageId) => void;
@@ -38,6 +41,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   ]);
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedSummary, setSubmittedSummary] = useState<{
+    meetingType: string;
+    services: string[];
+  } | null>(null);
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
 
   const servicesList = [
@@ -57,12 +64,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
     }
   };
 
+  const fillSampleDemoData = () => {
+    setFormErrors({});
+    setFormData({
+      name: 'Alex Sample',
+      businessName: 'Adelaide Demo Bakery',
+      email: 'demo@example.com',
+      phone: '0400 000 000',
+      websiteUrl: 'https://example.com.au',
+      budget: '$2,400 Foundation Website',
+      meetingType: 'video',
+      preferredTime: 'Morning (9:30 AM - 12:00 PM)',
+      message: 'Sample inquiry demonstrating consultation form validation and confirmation UX.'
+    });
+  };
+
   const validateForm = () => {
     const errors: { [key: string]: string } = {};
-    if (!formData.name.trim()) errors.name = 'Please provide your full name.';
-    if (!formData.businessName.trim()) errors.businessName = 'Please enter your business or venture name.';
-    if (!formData.email.trim() || !formData.email.includes('@')) errors.email = 'Please enter a valid email address.';
-    if (!formData.phone.trim() || formData.phone.length < 8) errors.phone = 'Please provide an Australian phone number.';
+    if (!formData.name.trim()) errors.name = 'Please provide a sample name to test validation.';
+    if (!formData.businessName.trim()) errors.businessName = 'Please enter a sample business name.';
+    if (!formData.email.trim() || !formData.email.includes('@')) errors.email = 'Please enter a valid sample email format.';
+    if (!formData.phone.trim() || formData.phone.length < 8) errors.phone = 'Please provide a sample 8+ digit phone format.';
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -70,6 +92,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
+      trackEvent('consultation_demo_submit', {
+        meeting_type: formData.meetingType,
+        services_count: selectedServices.length,
+        demo_mode: true
+      });
+      setSubmittedSummary({
+        meetingType: formData.meetingType,
+        services: [...selectedServices]
+      });
+      // Immediately clear visitor input fields so no personal details are retained
+      setFormData({
+        name: '',
+        businessName: '',
+        email: '',
+        phone: '',
+        websiteUrl: '',
+        budget: '$2,400 Foundation Website',
+        meetingType: 'video',
+        preferredTime: 'Morning (9:30 AM - 12:00 PM)',
+        message: ''
+      });
       setIsSubmitted(true);
     }
   };
@@ -109,13 +152,31 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
           {/* Left Column: Form / Confirmation */}
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D8E2DC] p-8 sm:p-10 shadow-sm">
             {!isSubmitted ? (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <div className="bg-[#FFE5D9]/50 border border-[#f4acb7]/60 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5 text-xs text-[#2c1d23]">
+                    <Info className="w-4 h-4 text-[#963847] shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">
+                      <span className="font-bold">Demonstration Form Only: </span>
+                      No visitor data is collected, stored, or transmitted. Inputs are validated locally in your browser and discarded on submission.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={fillSampleDemoData}
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D8E2DC] hover:border-[#f4acb7] text-[11px] font-semibold text-[#2c1d23] transition-colors"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#963847]" />
+                    <span>Fill Sample Data</span>
+                  </button>
+                </div>
+
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-[#2c1d23] tracking-tight">
-                    Schedule Your Free 20-Minute Discovery Session
+                    Consultation Request Form (Interactive Demo)
                   </h2>
                   <p className="text-xs sm:text-sm text-[#5c434c] mt-1">
-                    Fill in your details below and we will confirm your meeting within one business day.
+                    Test client-side field validation and confirmation workflow using sample or fictional details.
                   </p>
                 </div>
 
@@ -293,12 +354,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   type="submit"
                   className="w-full py-4 text-sm font-semibold uppercase tracking-wider text-[#2c1d23] bg-[#f4acb7] hover:bg-[#ffcad4] active:bg-[#f4acb7] rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#f4acb7]"
                 >
-                  <span>Submit Consultation Request</span>
+                  <span>Demonstrate Form Submission</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
                 <p className="text-center text-[11px] text-[#9d8189]">
-                  We respect your privacy. No spam, sales pressure, or unwanted promotional mailing lists.
+                  Demo mode only: no personal details are collected, stored, or sent to any server.
                 </p>
               </form>
             ) : (
@@ -308,40 +369,42 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                 </div>
 
                 <div className="space-y-2">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#963847] bg-[#FFE5D9]/60 px-2.5 py-1 rounded">
+                    Demonstration Preview
+                  </span>
                   <h3 className="text-2xl font-bold text-[#2c1d23]">
-                    Thank You, {formData.name}!
+                    Form Validation & Confirmation Demonstrated
                   </h3>
                   <p className="text-sm text-[#5c434c] max-w-md mx-auto">
-                    Your discovery session request for <span className="font-semibold text-[#2c1d23]">{formData.businessName}</span> has been received.
+                    This interactive confirmation illustrates the consultation booking experience. No personal data was collected, saved, or transmitted.
                   </p>
                 </div>
 
                 <div className="p-4 bg-[#FFE5D9]/20 rounded-2xl border border-[#D8E2DC] max-w-md mx-auto text-left text-xs space-y-2 text-[#5c434c]">
-                  <p className="font-bold text-[#2c1d23]">What Happens Next:</p>
-                  <p>1. Our senior Adelaide advisor will review your business information and online presence.</p>
-                  <p>2. We will contact you at <span className="font-semibold text-[#2c1d23]">{formData.phone}</span> or <span className="font-semibold text-[#2c1d23]">{formData.email}</span> within 1 business day to confirm your {formData.meetingType === 'video' ? 'video meeting link' : 'CBD coffee location'}.</p>
-                  <p>3. We will prepare an initial local search visibility snapshot prior to our call.</p>
+                  <p className="font-bold text-[#2c1d23]">Demo Summary (No PII Retained):</p>
+                  <p>
+                    <span className="font-semibold text-[#2c1d23]">Format selected: </span>
+                    {submittedSummary?.meetingType === 'video' ? 'Google Meet Video Call' : 'Adelaide CBD Coffee'}
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#2c1d23]">Services selected: </span>
+                    {submittedSummary?.services.join(', ')}
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#2c1d23]">Data status: </span>
+                    All entered text fields were cleared locally after validation; zero data was sent or stored.
+                  </p>
                 </div>
 
                 <div className="pt-4">
                   <button
                     onClick={() => {
                       setIsSubmitted(false);
-                      setFormData({
-                        name: '',
-                        businessName: '',
-                        email: '',
-                        phone: '',
-                        websiteUrl: '',
-                        budget: '$2,400 Foundation Website',
-                        meetingType: 'video',
-                        preferredTime: 'Morning (9:30 AM - 12:00 PM)',
-                        message: ''
-                      });
+                      setSubmittedSummary(null);
                     }}
                     className="text-xs text-[#963847] hover:text-[#2c1d23] font-semibold"
                   >
-                    Submit another inquiry or update details
+                    Reset demonstration form
                   </button>
                 </div>
               </div>

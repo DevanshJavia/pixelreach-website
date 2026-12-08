@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, AlertCircle, ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
 import { PageId } from '../types';
+import { trackEvent } from '../utils/analytics';
 
 interface AuditWidgetProps {
   onNavigate: (page: PageId) => void;
@@ -57,9 +58,16 @@ export const AuditWidget: React.FC<AuditWidgetProps> = ({ onNavigate }) => {
 
   const handleSelect = (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
+    trackEvent('audit_step_completed', {
+      step_number: step + 1,
+      question_key: key
+    });
     if (step < questions.length - 1) {
       setStep(step + 1);
     } else {
+      trackEvent('audit_completed', {
+        total_steps: questions.length
+      });
       setIsCalculated(true);
     }
   };

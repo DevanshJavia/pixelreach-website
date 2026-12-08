@@ -18,6 +18,7 @@ import { ConceptProjectModal } from './components/ConceptProjectModal';
 import { ArticleModal } from './components/ArticleModal';
 import { portfolioConceptProjects } from './data/portfolioData';
 import { insightsArticles } from './data/articlesData';
+import { trackPageView, trackEvent } from './utils/analytics';
 
 export default function App() {
   const getPageFromHash = (): PageId => {
@@ -67,12 +68,15 @@ export default function App() {
       contact: 'Schedule a free 20-minute discovery call or meet us for coffee in the Adelaide CBD at 115 King William Street.'
     };
 
-    document.title = pageTitles[currentPage] || pageTitles.home;
+    const resolvedTitle = pageTitles[currentPage] || pageTitles.home;
+    document.title = resolvedTitle;
 
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
       metaDescription.setAttribute('content', pageDescriptions[currentPage] || pageDescriptions.home);
     }
+
+    trackPageView(currentPage, resolvedTitle);
   }, [currentPage]);
 
   const navigateTo = (page: PageId) => {
@@ -84,6 +88,10 @@ export default function App() {
   const handleOpenProject = (projectId: string) => {
     const found = portfolioConceptProjects.find((p) => p.id === projectId);
     if (found) {
+      trackEvent('view_concept_project', {
+        project_id: found.id,
+        project_category: found.category
+      });
       setActiveProject(found);
     }
   };
@@ -91,6 +99,10 @@ export default function App() {
   const handleOpenArticle = (articleId: string) => {
     const found = insightsArticles.find((a) => a.id === articleId);
     if (found) {
+      trackEvent('view_insight_article', {
+        article_id: found.id,
+        article_category: found.category
+      });
       setActiveArticle(found);
     }
   };

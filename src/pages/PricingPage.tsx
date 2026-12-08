@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageId } from '../types';
 import { pricingPlans, pricingAddOns, pricingFaqs } from '../data/pricingData';
+import { trackEvent } from '../utils/analytics';
 import { 
   Check, 
   ArrowRight, 
@@ -27,11 +28,16 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
   };
 
   const toggleAddOn = (id: string) => {
-    if (selectedAddOns.includes(id)) {
-      setSelectedAddOns(selectedAddOns.filter((item) => item !== id));
-    } else {
-      setSelectedAddOns([...selectedAddOns, id]);
-    }
+    const isRemoving = selectedAddOns.includes(id);
+    const updated = isRemoving
+      ? selectedAddOns.filter((item) => item !== id)
+      : [...selectedAddOns, id];
+    setSelectedAddOns(updated);
+    trackEvent('pricing_addon_toggled', {
+      addon_id: id,
+      selected: !isRemoving,
+      addons_count: updated.length
+    });
   };
 
   // Calculate live estimate in AUD
@@ -165,7 +171,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
               {pricingPlans.map((p) => (
                 <button
                   key={p.id}
-                  onClick={() => setBasePlanSelected(p.id)}
+                  onClick={() => {
+                    setBasePlanSelected(p.id);
+                    trackEvent('pricing_plan_selected', { plan_id: p.id });
+                  }}
                   className={`p-3.5 rounded-xl border text-left transition-all text-xs focus:outline-none ${
                     basePlanSelected === p.id
                       ? 'border-[#f4acb7] bg-[#FFE5D9]/50 text-[#2c1d23] font-bold shadow-xs'
